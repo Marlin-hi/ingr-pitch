@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InGr-Werkstatt – Setup-Tag</title>
+<style>
+  :root {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-tertiary: #0f3460;
+    --bg-input: #222244;
+    --text-primary: #e8e6e3;
+    --text-secondary: #9a97a0;
+    --text-muted: #6b6880;
+    --text-accent: #c4b5fd;
+    --border-color: #2a2a4a;
+    --border-light: #333358;
+    --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { height: 100%; }
+  body {
+    font-family: var(--font-stack);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    gap: 2rem;
+    padding: 3rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+  .pitch-main { flex: 1; min-width: 0; max-width: 800px; }
+  .notes-sidebar {
+    width: 320px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 2rem;
+    align-self: flex-start;
+    max-height: calc(100vh - 4rem);
+    display: flex;
+    flex-direction: column;
+  }
+  .notes-sidebar h2 {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 0.8rem;
+  }
+  .notes-sidebar textarea {
+    flex: 1;
+    width: 100%;
+    min-height: 300px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-family: var(--font-stack);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    padding: 0.8rem 1rem;
+    resize: none;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .notes-sidebar textarea:focus { border-color: var(--text-accent); }
+  .notes-sidebar textarea::placeholder { color: var(--text-muted); }
+  .notes-sidebar .copy-btn {
+    margin-top: 0.5rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: var(--font-stack);
+    transition: all 0.15s;
+    align-self: flex-start;
+  }
+  .notes-sidebar .copy-btn:hover { border-color: var(--text-accent); color: var(--text-primary); }
+  .notes-sidebar #copy-confirm {
+    font-size: 0.8rem;
+    color: var(--text-accent);
+    margin-left: 0.5rem;
+  }
+  @media (max-width: 900px) {
+    body { flex-direction: column; padding: 1.5rem 1rem; }
+    .notes-sidebar { width: 100%; position: static; height: auto; }
+    .notes-sidebar textarea { min-height: 150px; resize: vertical; }
+  }
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.3rem;
+  }
+  .subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .section-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-accent);
+    margin-top: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .section-label:first-of-type { margin-top: 0; }
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .item:last-of-type { border-bottom: none; }
+  .check {
+    min-width: 1.5rem;
+    padding-top: 0.15rem;
+  }
+  .check input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1.5px solid var(--border-light);
+    border-radius: 4px;
+    background: var(--bg-input);
+    cursor: pointer;
+    position: relative;
+    vertical-align: middle;
+    transition: all 0.15s;
+  }
+  .check input[type="checkbox"]:checked {
+    background: var(--text-accent);
+    border-color: var(--text-accent);
+  }
+  .check input[type="checkbox"]:checked::after {
+    content: '\2713';
+    position: absolute;
+    top: -1px;
+    left: 2px;
+    font-size: 0.8rem;
+    color: var(--bg-primary);
+    font-weight: 700;
+  }
+  .item.done .content h2 {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+  .content { flex: 1; }
+  .content h2 {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 0.3rem;
+  }
+  .content p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .content ul {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    padding-left: 1rem;
+    list-style: none;
+  }
+  .content ul li { position: relative; padding-left: 0.8rem; }
+  .content ul li::before { content: '\00B7'; position: absolute; left: 0; color: var(--text-muted); }
+  .btn-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .show-btn, .tab-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    font-family: var(--font-stack);
+    text-decoration: none;
+    display: inline-block;
+  }
+  .show-btn:hover, .tab-btn:hover { border-color: var(--text-accent); color: var(--text-primary); }
+  .show-btn.active { border-color: var(--text-accent); color: var(--text-accent); }
+  .visual {
+    display: none;
+    margin-top: 1rem;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+  }
+  .visual.open { display: block; }
+  .visual iframe {
+    width: 100%;
+    height: 500px;
+    border: none;
+    background: var(--bg-primary);
+  }
+  .visual .embed-info {
+    padding: 0.6rem 1rem;
+    background: var(--bg-secondary);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .visual .embed-info a { color: var(--text-accent); text-decoration: none; }
+  .visual .embed-info a:hover { text-decoration: underline; }
+  .collapsible {
+    margin-top: 2.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .collapsible-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1rem;
+    background: var(--bg-secondary);
+    cursor: pointer;
+    user-select: none;
+  }
+  .collapsible-header h2 {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .collapsible-header .arrow {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    transition: transform 0.2s;
+  }
+  .collapsible-header.open .arrow { transform: rotate(90deg); }
+  .collapsible-body {
+    display: none;
+    padding: 0;
+  }
+  .collapsible-body.open { display: block; }
+  .collapsible-body .item {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .collapsible-body .item:last-child { border-bottom: none; }
+  .collapsible-body .content h2 { font-size: 0.95rem; }
+  .collapsible-body .content p { font-size: 0.82rem; }
+  .next-steps {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+  }
+  .next-steps h2 {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+  }
+  .next-steps li {
+    list-style: none;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    padding: 0.4rem 0;
+    padding-left: 1.2rem;
+    position: relative;
+  }
+  .next-steps li::before {
+    content: '\2014';
+    position: absolute;
+    left: 0;
+    color: var(--text-muted);
+  }
+  .highlight-box {
+    margin-top: 1.5rem;
+    padding: 1rem 1.2rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    border-left: 3px solid var(--text-accent);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .highlight-box strong { color: var(--text-primary); }
+  .cost-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.8rem;
+    font-size: 0.85rem;
+  }
+  .cost-table th {
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 400;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.4rem 0.8rem 0.4rem 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .cost-table td {
+    padding: 0.5rem 0.8rem 0.5rem 0;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .cost-table tr:last-child td { border-bottom: none; }
+  .cost-table .highlight { color: var(--text-accent); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!--
+  PITCH-VORLAGE
+  =============
+  Kopiere diese Datei und ersetze alle {{PLATZHALTER}}.
+
+  Platzhalter:
+    InGr-Werkstatt – Setup-Tag       - Titel im <title> und <h1>
+    Innovating Green × Promptheus — 21. Mai 2026    - Datum/Untertitel
+    ingr-20260521        - ID fuer localStorage (z.B. "felix-20260317")
+    {{SECTION_*}}         - Sektionen nach Bedarf anpassen
+
+  Struktur:
+    - section-label: Nummerierte Abschnitte (uppercase)
+    - item: Einzelne Punkte mit Checkbox + Content
+    - visual: Einbettbare iframes mit toggle
+    - collapsible: Einklappbare Zusatzinfos
+    - next-steps: Naechste Schritte am Ende
+    - highlight-box: Hervorgehobene Kernaussagen
+    - cost-table: Preistabelle mit .highlight-Zeile
+    - notes-sidebar: Notizen-Feld (localStorage + API-Sync)
+
+  Theming:
+    CSS-Variablen in :root anpassen fuer andere Farbschemata.
+    Default: Dark Navy (--bg-primary: #1a1a2e, --text-accent: #c4b5fd).
+    Mobile-Breakpoint: 900px (Sidebar wird unter Content geschoben).
+-->
+
+<div class="pitch-main">
+<h1>InGr-Werkstatt – Setup-Tag</h1>
+<p class="subtitle">Innovating Green × Promptheus — 21. Mai 2026</p>
+
+<div class="highlight-box" style="margin-top: 0;">
+  <strong>Worum's geht:</strong> Ihr seid die Innovating-Green-Gruppe an der TU. Promptheus ist euer Praxispartner. Heute richten wir die Arbeitsumgebung ein, mit der ihr in den nächsten Wochen recherchiert &mdash; gemeinsames Wiki, persönliche Notiz-Räume, KI als Werkstatt. Diese Seite ist euer roter Faden: vor, während und nach dem Call.
+</div>
+
+<!-- 0 — KONTEXT -->
+<div class="section-label">0 &mdash; Worum's geht</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="0a" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Promptheus in einem Satz</h2>
+    <p>Ein Berliner Startup, das KI nicht als einzelnes Werkzeug für eine Aufgabe versteht, sondern als <em>Werkstatt</em>: ein Assistent, der Zugriff auf das ganze Firmen-Wiki hat und damit jedes Anliegen aufgreifen kann. Marlin Klag (Mitgründer) ist euer Ansprechpartner. Mehr Hintergrund am Ende der Seite.</p>
+  </div>
+</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="0b" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Euer Auftrag</h2>
+    <p><strong>Wie wird Deutschland unabhängig von US-amerikanischer IT-Infrastruktur?</strong> Hebel identifizieren, Quellen sichten, in konkrete Handlungs-Schritte überführen. Promptheus will die Erkenntnisse selbst nutzen &mdash; ihr arbeitet an einer echten Frage, nicht an einer Übungsaufgabe.</p>
+    <div class="btn-row">
+      <a class="tab-btn" href="https://git.promptheus.cloud/promptheus/ingr/werkstatt/-/blob/main/Recherche/Themen/Leitfrage.md" target="_blank">Leitfrage im Detail &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="0c" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Doppel-Rolle</h2>
+    <ul>
+      <li><strong>Inhalt:</strong> Ihr recherchiert das Thema.</li>
+      <li><strong>Test:</strong> Ihr testet Promptheus' Arbeitsweise live. Was funktioniert, was nicht &mdash; Feedback an Marlin ist Teil des Auftrags.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 1 — VOR DEM CALL -->
+<div class="section-label">1 &mdash; Vor dem Call (jede:r für sich, 15 Min)</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="1a" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Drei Programme installieren</h2>
+    <p>Wenn ihr's vorab schafft, geht der Call entspannter. Sonst machen wir's gemeinsam.</p>
+    <ul>
+      <li><strong>Git</strong> &mdash; Versionskontrolle</li>
+      <li><strong>Obsidian</strong> &mdash; Editor für eure Notizen</li>
+      <li><strong>Claude Desktop</strong> &mdash; eure Werkstatt-KI</li>
+    </ul>
+    <div class="btn-row">
+      <a class="tab-btn" href="https://git-scm.com/downloads" target="_blank">Git &rarr;</a>
+      <a class="tab-btn" href="https://obsidian.md" target="_blank">Obsidian &rarr;</a>
+      <a class="tab-btn" href="https://claude.ai/download" target="_blank">Claude Desktop &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="1b" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Was ihr in den Call mitbringt</h2>
+    <ul>
+      <li>Laptop mit Admin-Rechten</li>
+      <li>Eure private Mail-Adresse (für GitLab + Tresor-Invites)</li>
+      <li>Funktionierende Internetverbindung &mdash; wir laden Tools live nach</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 2 — IM CALL -->
+<div class="section-label">2 &mdash; Im Call (gemeinsam mit Marlin)</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="2a" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Accounts kriegen</h2>
+    <p>Marlin legt für jede:n an:</p>
+    <ul>
+      <li>Einen <strong>GitLab-Account</strong> auf git.promptheus.cloud (für Code/Notiz-Sync)</li>
+      <li>Einen <strong>Vaultwarden-Zugang</strong> für vault.veltly.de (gemeinsamer Passwort-Tresor)</li>
+    </ul>
+    <p>Beide Initial-Passwörter findet ihr nach dem Invite im Tresor.</p>
+  </div>
+</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="2b" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Werkstatt klonen</h2>
+    <p>Im Terminal:</p>
+    <code class="cmd">mkdir -p ~/ingr &amp;&amp; cd ~/ingr
+git clone https://git.promptheus.cloud/promptheus/ingr/werkstatt.git
+git clone https://git.promptheus.cloud/promptheus/ingr/vault-&lt;dein-vorname&gt;.git<span class="copy-icon">copy</span></code>
+    <p class="explainer">Beim ersten Mal fragt Git nach Username + Password. Username = euer GitLab-Username. Password = ein Personal Access Token, das wir gleich gemeinsam erzeugen.</p>
+  </div>
+</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="2c" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Obsidian öffnen</h2>
+    <p>Obsidian starten &rarr; "Open folder as vault" &rarr; den geklonten Ordner auswählen. Macht das für beide Vaults (werkstatt + euer persönliches).</p>
+  </div>
+</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="2d" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Claude Desktop verbinden</h2>
+    <p>Einstellungen &rarr; Connectors &rarr; Filesystem aktivieren &rarr; beide Vault-Ordner hinzufügen &rarr; Claude neu starten.</p>
+    <p>Test: in Claude einen Chat öffnen und schreiben &mdash; "Lies bitte werkstatt/README.md und fass mir den Auftrag in drei Sätzen zusammen." Wenn das klappt, seid ihr durch.</p>
+  </div>
+</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="2e" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Erster Commit als Gruppe</h2>
+    <p>Jede:r ergänzt die Treffen-Note <code>Treffen/2026-05-21 Kickoff mit Marlin.md</code> im werkstatt-Vault mit einer Zeile "Ich war dabei &mdash; &lt;Name&gt;". Dann:</p>
+    <code class="cmd">git add .
+git commit -m "Erster Eintrag von &lt;Name&gt;"
+git push<span class="copy-icon">copy</span></code>
+    <p class="explainer">Beobachtet, wie alle fünf Commits in GitLab ankommen &mdash; das ist der "Aha-Moment" für Git-Kollaboration.</p>
+  </div>
+</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="2f" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Themen verteilen</h2>
+    <p>Öffnet <code>Recherche/Themen/Themenkarte.md</code> &mdash; sechs Themenfelder als Startpunkte. Jede:r übernimmt mindestens eins für die erste Woche. Eintrag in <code>Aufgaben.md</code>, committen.</p>
+  </div>
+</div>
+
+<!-- 3 — DANACH -->
+<div class="section-label">3 &mdash; Danach (eure normale Routine)</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="3a" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Tägliche Git-Routine</h2>
+    <p>Vor dem Arbeiten:</p>
+    <code class="cmd">cd ~/ingr/werkstatt &amp;&amp; git pull<span class="copy-icon">copy</span></code>
+    <p>Nach dem Arbeiten:</p>
+    <code class="cmd">git add . &amp;&amp; git commit -m "Was ich gemacht habe" &amp;&amp; git push<span class="copy-icon">copy</span></code>
+    <p class="explainer">Bei Konflikten: kurz im Gruppen-Chat melden, Marlin/Mika hilft.</p>
+  </div>
+</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="3b" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Quellen sammeln</h2>
+    <p>Eine Markdown-Note pro Quelle in <code>Recherche/Quellen/</code>. Format steht in <code>_konventionen.md</code> &mdash; oder bittet Claude Desktop: "Leg mir aus dieser URL eine Quellen-Note in Recherche/Quellen/ an &mdash; halte dich an _konventionen.md."</p>
+  </div>
+</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="3c" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Synthesen schreiben</h2>
+    <p>Wenn ihr aus mehreren Quellen eine eigene These zieht: Note in <code>Recherche/Synthesen/</code>. Verlinkt mit <code>[[Quellen-Name]]</code>. Promptheus interessiert weniger die Linkliste als das, was ihr daraus baut.</p>
+  </div>
+</div>
+
+<!-- 4 — TOOLS IM DETAIL -->
+<div class="section-label">4 &mdash; Tools im Detail (für später)</div>
+
+<div class="collapsible">
+  <div class="collapsible-header" onclick="toggleCollapsible(this)">
+    <h3>GitLab &mdash; warum eigentlich Git?</h3>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="collapsible-body">
+    <p>Git ist Versionskontrolle. Für euch heißt das: jede Notiz hat Historie, jeder Konflikt löst sich, nichts geht verloren, ihr seht wer was geändert hat. GitLab ist ein selbstgehosteter Dienst von Promptheus (eigene Hardware, in Deutschland) &mdash; passt zum Thema des Auftrags.</p>
+    <p>Tägliche Routine: <code>git pull</code> vor dem Arbeiten, <code>git push</code> danach. Wenn euch das anfangs nervt, gibt es in Obsidian das Plugin "Obsidian Git", das es automatisiert &mdash; aber lernt erst die manuelle Variante.</p>
+  </div>
+</div>
+
+<div class="collapsible">
+  <div class="collapsible-header" onclick="toggleCollapsible(this)">
+    <h3>Obsidian &mdash; euer Editor</h3>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="collapsible-body">
+    <p>Obsidian behandelt einen Ordner mit Markdown-Dateien als "Vault". Wikilinks (<code>[[Notiz]]</code>) verknüpfen Notizen, im Graph-View seht ihr eure Recherche-Landkarte wachsen. Keine Cloud, keine Anmeldung, alles lokal.</p>
+    <p>Tipp: aktiviert "Files &amp; Links &rarr; Use Wikilinks" und schaut euch den Graph an, sobald ihr 10+ Notizen habt.</p>
+  </div>
+</div>
+
+<div class="collapsible">
+  <div class="collapsible-header" onclick="toggleCollapsible(this)">
+    <h3>Claude Desktop &mdash; KI als Werkstatt</h3>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="collapsible-body">
+    <p>Claude ist ein KI-Assistent von Anthropic. Mit dem Filesystem-Connector kann er Dateien in eurem Vault lesen <strong>und schreiben</strong> &mdash; nicht bloß Texte generieren wie ein Chat-Tool. Das ist der Punkt, der ihn von ChatGPT &amp; Co unterscheidet.</p>
+    <p>Promptheus übernimmt die Kosten für eure Claude-Pro-Abos für 6 Monate. Sobald Marlin die Abos gebucht hat, findet ihr den Login im Vaultwarden-Tresor.</p>
+  </div>
+</div>
+
+<div class="collapsible">
+  <div class="collapsible-header" onclick="toggleCollapsible(this)">
+    <h3>Vaultwarden &mdash; Passwort-Tresor</h3>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="collapsible-body">
+    <p>Self-hosted Bitwarden-Variante auf vault.veltly.de. Master-Passwort kennt nur ihr &mdash; Marlin kann es nicht zurücksetzen, also nicht vergessen. Browser-Extension installieren erleichtert das Leben.</p>
+    <p>In eurer Org <strong>Promptheus-InGr</strong> liegen geteilte Logins (GitLab, Claude, Tools), die alle aus der Gruppe sehen. In eurem persönlichen Vault liegt, was nur ihr seht.</p>
+  </div>
+</div>
+
+<div class="collapsible">
+  <div class="collapsible-header" onclick="toggleCollapsible(this)">
+    <h3>Promptheus-Hintergrund (für die Recherche)</h3>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="collapsible-body">
+    <p>Promptheus arbeitet mit zwei Pilotkunden &mdash; AquaVentus (Wasserstoff-Förderverein) und Climate Resilient Finance (Bonitätsbewertung in afrikanischen Ländern). Für beide haben sie Webseiten gebaut, die der Kunde per Chatbot pflegen kann. Aktuell wird der Scope erweitert: vom "Webseiten-Bot" zum "Eingangstor ins Unternehmenswissen".</p>
+    <p>Politische Position: ~80% der deutschen Unternehmen sitzen auf US-Stacks (Microsoft, Google). Standards sind offen &mdash; trotzdem wirken Lock-ins (Spam-Filter, Browser-Defaults, US Cloud Act). Frankreich verbietet seinen Behörden Windows. Drohende US-Importzölle würden Deutschland zusätzlich verteuern. Genau dort sucht Promptheus Hebel &mdash; und genau dort recherchiert ihr.</p>
+  </div>
+</div>
+
+<!-- LINKS -->
+<div class="section-label">5 &mdash; Schnellzugriff</div>
+
+<div class="item">
+  <span class="check"><input type="checkbox" data-item="5a" onchange="saveChecks()"></span>
+  <div class="content">
+    <h2>Wichtige URLs</h2>
+    <div class="btn-row">
+      <a class="tab-btn" href="https://git.promptheus.cloud" target="_blank">GitLab &rarr;</a>
+      <a class="tab-btn" href="https://git.promptheus.cloud/promptheus/ingr/werkstatt" target="_blank">Werkstatt-Repo &rarr;</a>
+      <a class="tab-btn" href="https://git.promptheus.cloud/promptheus/ingr/werkstatt/-/blob/main/SETUP.md" target="_blank">SETUP.md &rarr;</a>
+      <a class="tab-btn" href="https://vault.veltly.de" target="_blank">Vaultwarden &rarr;</a>
+      <a class="tab-btn" href="https://meet.promptheus.cloud/ingr-werkstatt" target="_blank">Jitsi-Raum &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<div class="next-steps">
+  <h2>Nach dem Call</h2>
+  <ul>
+    <li>Diese Seite ist euer Lesezeichen: Checkboxen merken sich was schon erledigt ist (lokal in eurem Browser)</li>
+    <li>Notizen in der Seitenleiste speichern sich automatisch &mdash; auch im Browser, ihr findet sie hier wieder</li>
+    <li>Fragen oder Blocker: an Marlin direkt &mdash; oder im Werkstatt-Vault in <code>Aufgaben.md</code> als To-do</li>
+    <li>Nächster gemeinsamer Termin wird im Call vereinbart</li>
+  </ul>
+</div>
+
+</div>
+
+<div class="notes-sidebar">
+  <h2>Notizen</h2>
+  <textarea id="pitch-notes" placeholder="Notizen waehrend des Gespraechs..."></textarea>
+  <div><button class="copy-btn" onclick="copyNotes()">Kopieren</button><span id="copy-confirm"></span></div>
+</div>
+
+<script>
+var notesEl = document.getElementById('pitch-notes');
+var PITCH_NAME = 'ingr-20260521';
+var storageKey = 'pitch-notes-' + PITCH_NAME;
+var API_TOKEN = 'f19906da620ef5bf4c3525c1dc1e70c279e9e3dd6ff9eec58dcf73bb3b5c74af';
+
+notesEl.value = localStorage.getItem(storageKey) || '';
+var saveTimer;
+notesEl.addEventListener('input', function() {
+  localStorage.setItem(storageKey, this.value);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(syncNotes, 2000);
+});
+
+function syncNotes() {
+  fetch('/api/pitch-notes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API_TOKEN },
+    body: JSON.stringify({ pitch: PITCH_NAME, notes: notesEl.value })
+  }).catch(function() {});
+}
+
+fetch('/api/pitch-notes?pitch=' + PITCH_NAME, {
+  headers: { 'Authorization': 'Bearer ' + API_TOKEN }
+}).then(function(r) { return r.json(); }).then(function(d) {
+  if (d.notes && !notesEl.value) notesEl.value = d.notes;
+}).catch(function() {});
+
+function copyNotes() {
+  navigator.clipboard.writeText(notesEl.value).then(function() {
+    var c = document.getElementById('copy-confirm');
+    c.textContent = 'Kopiert';
+    setTimeout(function() { c.textContent = ''; }, 2000);
+  });
+}
+
+// Checkbox persistence
+var checkKey = 'pitch-checks-' + PITCH_NAME;
+function saveChecks() {
+  var checks = {};
+  document.querySelectorAll('.check input[type="checkbox"]').forEach(function(cb) {
+    checks[cb.dataset.item] = cb.checked;
+    cb.closest('.item').classList.toggle('done', cb.checked);
+  });
+  localStorage.setItem(checkKey, JSON.stringify(checks));
+}
+function loadChecks() {
+  try {
+    var checks = JSON.parse(localStorage.getItem(checkKey) || '{}');
+    document.querySelectorAll('.check input[type="checkbox"]').forEach(function(cb) {
+      if (checks[cb.dataset.item]) {
+        cb.checked = true;
+        cb.closest('.item').classList.add('done');
+      }
+    });
+  } catch(e) {}
+}
+loadChecks();
+
+function toggleCollapsible(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+function toggle(btn, id) {
+  var el = document.getElementById(id);
+  var isOpen = el.classList.contains('open');
+  document.querySelectorAll('.visual').forEach(function(v) { v.classList.remove('open'); });
+  document.querySelectorAll('.show-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (!isOpen) {
+    el.classList.add('open');
+    btn.classList.add('active');
+  }
+}
+</script>
+</body>
+</html>
